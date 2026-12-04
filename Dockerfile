@@ -21,7 +21,7 @@ RUN bun run build \
 
 FROM gcr.io/distroless/cc-debian12:nonroot
 COPY --from=build /pdf-proc-web /usr/local/bin/pdf-proc-web
-COPY LICENSE /usr/share/doc/pdf-proc/LICENSE
+COPY LICENSE THIRD_PARTY_NOTICES.md /usr/share/doc/pdf-proc/
 ENV HOST=0.0.0.0 PORT=8080
 EXPOSE 8080
 USER nonroot

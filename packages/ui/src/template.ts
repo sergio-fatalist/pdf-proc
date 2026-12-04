@@ -1,4 +1,6 @@
-export const REPO_URL = "https://github.com/sergio-fatalist/pdf-proc";
+// Injected at build time from the root package.json "repository" field.
+declare const __REPO_URL__: string;
+export const REPO_URL = __REPO_URL__;
 
 export const template = `
 <header class="topbar">
@@ -93,7 +95,7 @@ export const template = `
       <div class="footer-links">
         <a href="${REPO_URL}" target="_blank" rel="noopener" data-i18n="sourceCode"></a>
         <a href="${REPO_URL}/blob/main/LICENSE" target="_blank" rel="noopener">License</a>
-        <span data-i18n="basedOn"></span>
+        <span data-i18n="credits"></span>
       </div>
     </div>
     <div class="legal-notice">

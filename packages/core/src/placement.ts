@@ -1,7 +1,7 @@
-import * as mupdf from "mupdf";
+import type { Box, Gray, Subpath } from "./engine.ts";
 import type { Stage } from "./types.ts";
 
-// Port of pdf-stamping stamper/core.py find_free_space; constants and ordering kept identical.
+// Placement from PDF Stamping (stamper/core.py): constants, stages and candidate ordering kept identical.
 export const STAMP_WIDTH_PT = 130;
 export const STAMP_HEIGHT_PT = 47;
 const RENDER_DPI = 60;
@@ -12,7 +12,6 @@ const MAX_OCCUPANCY = 0.1;
 const MAX_OCCUPANCY_RELAXED = 0.2;
 const BATCH = 120;
 
-type Box = [number, number, number, number];
 export type Placement = { x0: number; y0: number; x1: number; y1: number; stage: Stage };
 
 // Python round(): half to even.
@@ -63,60 +62,24 @@ function fill(mask: Uint8Array, w: number, y0: number, y1: number, x0: number, x
 }
 
 /** Long thin vector strokes (table rules) that the stamp may cross; display coordinates. */
-function vectorLineMask(page: mupdf.Page, w: number, h: number, sx: number, sy: number): Uint8Array {
+function vectorLineMask(paths: Subpath[], w: number, h: number, sx: number, sy: number): Uint8Array {
   const mask = new Uint8Array(w * h);
   const segments: Box[] = [];
   const rects: Box[] = [];
-
-  const collect = (path: mupdf.Path, m: mupdf.Matrix) => {
-    const tx = (x: number, y: number): [number, number] => [m[0] * x + m[2] * y + m[4], m[1] * x + m[3] * y + m[5]];
-    let pts: [number, number][] = [];
-    let onlyLines = true;
-    const flush = (closed: boolean) => {
-      if (pts.length >= 2) {
-        // moveto + 3 lineto + closepath is how MuPDF walks an "re" operator.
-        const isRect =
-          onlyLines && closed && pts.length === 4 &&
-          pts.every((p, i) => {
-            const q = pts[(i + 1) % 4];
-            return p[0] === q[0] || p[1] === q[1];
-          });
-        if (isRect) {
-          const xs = pts.map((p) => p[0]);
-          const ys = pts.map((p) => p[1]);
-          rects.push([Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)]);
-        } else {
-          for (let i = 1; i < pts.length; i++) segments.push([pts[i - 1][0], pts[i - 1][1], pts[i][0], pts[i][1]]);
-        }
-      }
-      pts = [];
-      onlyLines = true;
-    };
-    path.walk({
-      moveTo: (x, y) => {
-        flush(false);
-        pts.push(tx(x, y));
-      },
-      lineTo: (x, y) => pts.push(tx(x, y)),
-      curveTo: (_a, _b, _c, _d, x, y) => {
-        flush(false);
-        onlyLines = false;
-        pts.push(tx(x, y));
-      },
-      closePath: () => flush(true),
+  for (const { points, closed, curved } of paths) {
+    // A closed axis-aligned quadrilateral is an "re" rectangle (PDFium may repeat the start point).
+    const pts = closed && points.length === 5 && points[4][0] === points[0][0] && points[4][1] === points[0][1] ? points.slice(0, 4) : points;
+    const isRect = !curved && closed && pts.length === 4 && pts.every((p, i) => {
+      const q = pts[(i + 1) % 4];
+      return p[0] === q[0] || p[1] === q[1];
     });
-    flush(false);
-  };
-
-  const device = new mupdf.Device({
-    fillPath: (path, _eo, ctm) => collect(path, ctm),
-    strokePath: (path, _stroke, ctm) => collect(path, ctm),
-  });
-  try {
-    page.runPageContents(device, mupdf.Matrix.identity);
-    device.close();
-  } finally {
-    device.destroy();
+    if (isRect) {
+      const xs = pts.map((p) => p[0]);
+      const ys = pts.map((p) => p[1]);
+      rects.push([Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)]);
+    } else if (!curved) {
+      for (let i = 1; i < points.length; i++) segments.push([points[i - 1][0], points[i - 1][1], points[i][0], points[i][1]]);
+    }
   }
 
   for (const [ax, ay, bx, by] of segments) {
@@ -153,61 +116,26 @@ function vectorLineMask(page: mupdf.Page, w: number, h: number, sx: number, sy: 
   return mask;
 }
 
-/** Bounding boxes of non-blank text spans (same font, size and color), display coordinates. */
-function textSpans(page: mupdf.Page): Box[] {
-  const spans: Box[] = [];
-  const st = page.toStructuredText("preserve-whitespace,clip");
-  let box: Box | null = null;
-  let key = "";
-  let hasInk = false;
-  const end = () => {
-    if (box && hasInk && box[2] > box[0] && box[3] > box[1]) spans.push(box);
-    box = null;
-    hasInk = false;
-  };
-  try {
-    st.walk({
-      beginLine: () => end(),
-      onChar: (c, _origin, font, size, quad, color) => {
-        const k = `${font.getName()}|${size}|${color.join(",")}`;
-        if (k !== key) {
-          end();
-          key = k;
-        }
-        const xs = [quad[0], quad[2], quad[4], quad[6]];
-        const ys = [quad[1], quad[3], quad[5], quad[7]];
-        const b: Box = [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)];
-        box = box ? [Math.min(box[0], b[0]), Math.min(box[1], b[1]), Math.max(box[2], b[2]), Math.max(box[3], b[3])] : b;
-        if (c.trim()) hasInk = true;
-      },
-      endLine: () => {
-        end();
-        key = "";
-      },
-    });
-  } finally {
-    st.destroy();
-  }
-  return spans;
-}
-
 /** Finds a stamp-sized area in display coordinates: empty, then crossing rules, then 10% and 20% occupancy. */
-export function findFreeSpace(page: mupdf.Page): Placement | null {
-  const bounds = page.getBounds();
-  const zoom = RENDER_DPI / 72;
-  const pix = page.toPixmap(mupdf.Matrix.scale(zoom, zoom), mupdf.ColorSpace.DeviceGray, false, true);
-  const width = pix.getWidth();
-  const height = pix.getHeight();
-  const stride = pix.getStride();
-  const samples = pix.getPixels();
-  const ink = new Uint8Array(width * height);
-  for (let y = 0; y < height; y++) {
-    for (let x = 0; x < width; x++) ink[y * width + x] = samples[y * stride + x] < INK_THRESHOLD ? 1 : 0;
-  }
-  pix.destroy();
+export type PageInput = {
+  /** Display size in points. */
+  width: number;
+  height: number;
+  /** Grayscale render at RENDER_DPI. */
+  gray: Gray;
+  paths: Subpath[];
+  spans: Box[];
+};
 
-  const sx = width / (bounds[2] - bounds[0]);
-  const sy = height / (bounds[3] - bounds[1]);
+export const RENDER_ZOOM = RENDER_DPI / 72;
+
+export function findFreeSpace(page: PageInput): Placement | null {
+  const { width, height, data: samples } = page.gray;
+  const ink = new Uint8Array(width * height);
+  for (let i = 0; i < ink.length; i++) ink[i] = samples[i] < INK_THRESHOLD ? 1 : 0;
+
+  const sx = width / page.width;
+  const sy = height / page.height;
   const stampW = Math.ceil(STAMP_WIDTH_PT * sx);
   const stampH = Math.ceil(STAMP_HEIGHT_PT * sy);
   const edgeX = Math.ceil(EDGE_MARGIN_PT * sx);
@@ -222,7 +150,7 @@ export function findFreeSpace(page: mupdf.Page): Placement | null {
   for (let y = edgeY; y < height - edgeY - stampH + 1; y += stepY) ys.push(y);
   if (!xs.length || !ys.length) return null;
 
-  const lines = vectorLineMask(page, width, height, sx, sy);
+  const lines = vectorLineMask(page.paths, width, height, sx, sy);
   const raw = new Uint8Array(width * height);
   for (let i = 0; i < raw.length; i++) raw[i] = ink[i] & (lines[i] ^ 1);
   // 3x3 max filter (Pillow MaxFilter(3)).
@@ -280,7 +208,7 @@ export function findFreeSpace(page: mupdf.Page): Placement | null {
       nonLineOcc[a] - nonLineOcc[b] || local[a] - local[b] || total[a] - total[b] || fy[b] - fy[a] || fx[b] - fx[a],
   );
 
-  const spans = textSpans(page);
+  const spans = page.spans;
   const textCache = new Float64Array(n).fill(-1);
   const areas = new Float64Array(spans.length);
   const coverage = (i: number): number => {

@@ -1,7 +1,7 @@
 # Self-hosted web app. Put a TLS reverse proxy in front and set TRUST_PROXY=1 there.
 services:
   web:
-    image: ghcr.io/sergio-fatalist/pdf-proc:latest
+    image: ${PDF_PROC_IMAGE:-ghcr.io/sergio-fatalist/pdf-proc:latest}
     build: .
     restart: unless-stopped
     environment:

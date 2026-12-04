@@ -5,8 +5,7 @@
   "version": "0.1.0",
   "description": "PDF processing: automatic stamp placement",
   "author": "pdf-proc contributors",
-  "license": "AGPL-3.0-or-later",
-  "homepage": "https://github.com/sergio-fatalist/pdf-proc",
+  "license": "MIT",
   "private": true,
   "type": "module",
   "main": "out/main/index.js",
@@ -18,6 +17,7 @@
     "typecheck": "tsc -p ."
   },
   "devDependencies": {
+    "@embedpdf/pdfium": "2.15.1",
     "@pdf-proc/core": "workspace:*",
     "@pdf-proc/ui": "workspace:*",
     "@types/node": "24.19.4",

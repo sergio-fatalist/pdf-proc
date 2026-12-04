@@ -14,9 +14,11 @@
   },
   "dependencies": {
     "@pdf-proc/core": "workspace:*",
-    "@pdf-proc/ui": "workspace:*"
+    "@pdf-proc/ui": "workspace:*",
+    "@embedpdf/pdfium": "2.15.1"
   },
   "devDependencies": {
     "vite": "8.4.1"
-  }
+  },
+  "license": "MIT"
 }

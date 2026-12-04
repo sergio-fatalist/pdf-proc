@@ -1,5 +1,6 @@
 import { resolve } from "node:path";
 import { defineConfig } from "electron-vite";
+import root from "../../package.json" with { type: "json" };
 
 const alias = { "@": resolve(import.meta.dirname, "src") };
 
@@ -7,7 +8,7 @@ export default defineConfig({
   main: {
     resolve: { alias },
     build: {
-      // Workspace packages and mupdf are bundled, so the packaged app ships no node_modules.
+      // Workspace packages and PDFium bindings are bundled, so the packaged app ships no node_modules.
       externalizeDeps: false,
       rollupOptions: {
         input: {
@@ -28,5 +29,6 @@ export default defineConfig({
   },
   renderer: {
     resolve: { alias },
+    define: { __REPO_URL__: JSON.stringify(root.repository.url) },
   },
 });

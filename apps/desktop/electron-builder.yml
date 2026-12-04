@@ -1,6 +1,6 @@
-appId: io.github.sergio-fatalist.pdf-proc
+appId: org.pdfproc.desktop
 productName: PDF Proc
-copyright: Copyright (C) 2026 Nadiia Semenova and pdf-proc contributors
+copyright: Copyright (c) 2026 Nadiia Semenova and pdf-proc contributors
 artifactName: pdf-proc-${version}-${os}-${arch}.${ext}
 directories:
   output: release
@@ -8,6 +8,11 @@ directories:
 # Everything is bundled by electron-vite; the app ships no node_modules.
 files:
   - out/**/*
+extraResources:
+  - from: ../../LICENSE
+    to: LICENSE.txt
+  - from: ../../THIRD_PARTY_NOTICES.md
+    to: THIRD_PARTY_NOTICES.md
 asarUnpack:
   - out/main/chunks/*.wasm
 npmRebuild: false

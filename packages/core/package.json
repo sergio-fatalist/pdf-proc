@@ -12,6 +12,10 @@
     "typecheck": "tsc -p ."
   },
   "dependencies": {
-    "mupdf": "1.28.6"
-  }
+    "@embedpdf/pdfium": "2.15.1"
+  },
+  "devDependencies": {
+    "subset-font": "2.10.0"
+  },
+  "license": "MIT"
 }

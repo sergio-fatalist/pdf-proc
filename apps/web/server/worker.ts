@@ -1,5 +1,6 @@
-import "./mupdf-wasm.ts";
-import type { toErrorPayload } from "@pdf-proc/core";
+import { readFileSync } from "node:fs";
+import wasmPath from "@embedpdf/pdfium/pdfium.wasm" with { type: "file" };
+import { countPages, initEngine, parsePages, stampPdf, toErrorPayload, validateStampLines } from "@pdf-proc/core";
 
 declare const self: Worker;
 
@@ -8,12 +9,14 @@ export type JobResult =
   | { ok: true; pdf: Uint8Array; report: unknown }
   | { ok: false; error: ReturnType<typeof toErrorPayload>; detail?: string };
 
-// Handler is installed synchronously; mupdf uses top-level await and Bun drops messages that arrive during it.
+// The import attribute embeds the wasm into `bun build --compile` binaries.
+const ready = initEngine(readFileSync(wasmPath as unknown as string));
+
 self.onmessage = async (event: MessageEvent<Job>) => {
-  const { countPages, parsePages, stampPdf, toErrorPayload, validateStampLines } = await import("@pdf-proc/core");
   const { pdf, lines, pages, maxPages } = event.data;
   let msg: JobResult;
   try {
+    await ready;
     validateStampLines(lines);
     const pageCount = countPages(pdf);
     const result = stampPdf(pdf, lines, { pages: parsePages(pages, pageCount), maxPages });

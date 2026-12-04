@@ -1,6 +1,11 @@
 {
   "name": "pdf-proc-monorepo",
   "private": true,
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/sergio-fatalist/pdf-proc"
+  },
   "type": "module",
   "workspaces": [
     "apps/*",

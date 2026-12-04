@@ -5,6 +5,7 @@ on:
     branches: [dev, main]
   pull_request:
     branches: [dev, main]
+  workflow_dispatch:
 
 concurrency:
   group: ci-${{ github.ref }}
@@ -17,13 +18,15 @@ jobs:
   check:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v7
-      - uses: oven-sh/setup-bun@v2
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
         with:
           bun-version-file: .bun-version
       - run: bun install --frozen-lockfile
       - run: bun run typecheck
       - run: bun test
+      - name: Changelog has an Unreleased section
+        run: grep -q '^## \[Unreleased\]' CHANGES.md
       - name: Build web client and standalone server
         run: bun run compile:web
       - name: Build desktop bundles
@@ -31,9 +34,9 @@ jobs:
       - name: Docker image builds
         run: docker build -t pdf-proc:ci .
 
-  # Packaging differs per OS; check it before anything reaches main.
+  # Installers from dev for testing (kept 7 days); on PRs into main this is a required check.
   desktop-package:
-    if: github.event_name == 'pull_request' && github.base_ref == 'main'
+    if: github.event_name == 'push' && github.ref == 'refs/heads/dev' || github.event_name == 'pull_request' && github.base_ref == 'main' || github.event_name == 'workflow_dispatch'
     strategy:
       fail-fast: false
       matrix:
@@ -46,11 +49,23 @@ jobs:
             target: --mac --arm64
     runs-on: ${{ matrix.os }}
     steps:
-      - uses: actions/checkout@v7
-      - uses: oven-sh/setup-bun@v2
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
         with:
           bun-version-file: .bun-version
       - run: bun install --frozen-lockfile
       - run: bun run build:desktop
-      - working-directory: apps/desktop
-        run: bunx electron-builder ${{ matrix.target }} --dir --publish never
+      - name: Package
+        working-directory: apps/desktop
+        shell: bash
+        run: bunx electron-builder ${{ matrix.target }} --publish never -c.extraMetadata.version=0.0.0-dev.${{ github.run_number }}
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: dev-desktop-${{ runner.os }}
+          retention-days: 7
+          path: |
+            apps/desktop/release/*.AppImage
+            apps/desktop/release/*.deb
+            apps/desktop/release/*.exe
+            apps/desktop/release/*.dmg
+          if-no-files-found: error
