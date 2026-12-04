@@ -7,6 +7,15 @@ behaviour adds a line under **Unreleased**; at release time that section becomes
 
 ## [Unreleased]
 
+## [0.1.1] - 2026-12-04
+
+First published release; 0.1.0 below describes its contents.
+
+### Fixed
+
+- Release build: packing the standalone web servers failed, so 0.1.0 was not published (only its Docker image was).
+  Each archive now holds `pdf-proc-web` (`pdf-proc-web.exe` on Windows) with the license, notices and README.
+
 ## [0.1.0] - 2026-12-04
 
 First release of PDF Proc, a TypeScript re-implementation of
