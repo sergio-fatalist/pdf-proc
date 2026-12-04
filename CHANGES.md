@@ -7,16 +7,7 @@ behaviour adds a line under **Unreleased**; at release time that section becomes
 
 ## [Unreleased]
 
-## [0.1.1] - 2026-12-04
-
-First published release; 0.1.0 below describes its contents.
-
-### Fixed
-
-- Release build: packing the standalone web servers failed, so 0.1.0 was not published (only its Docker image was).
-  Each archive now holds `pdf-proc-web` (`pdf-proc-web.exe` on Windows) with the license, notices and README.
-
-## [0.1.0] - 2026-12-04
+## [0.1.2] - 2026-12-04
 
 First release of PDF Proc, a TypeScript re-implementation of
 [PDF Stamping](https://github.com/NadiiaSe/pdf-stamping) by Nadiia Semenova.
@@ -44,3 +35,13 @@ First release of PDF Proc, a TypeScript re-implementation of
 - Cyrillic and Greek stamp text is printed (the original printed dots instead of non-Latin letters).
 - On rotated pages the text-overlap check now uses the same coordinates as the placement search.
 - Interface strings that were English-only are translated; "Clear settings" keeps the chosen language.
+
+## [0.1.1] - 2026-12-04
+
+Not published: packing the web server archives failed in the release build. Docker image
+`ghcr.io/<owner>/pdf-proc:0.1.1` exists and has the same contents as 0.1.2.
+
+## [0.1.0] - 2026-12-04
+
+Not published: packing the web server archives failed in the release build. Docker image
+`ghcr.io/<owner>/pdf-proc:0.1.0` exists and has the same contents as 0.1.2.
