@@ -50,4 +50,4 @@ Stamp insertion adds new text objects only: page content outside the stamp is ve
 ## Desktop (`apps/desktop`)
 
 `src/main/index.ts` creates a sandboxed window (context isolation, no Node in the renderer) and forks
-`stamp-worker.ts` per job. Packaging: `electron-builder.yml`; the PDFium wasm is unpacked from the asar archive.
+`stamp-worker.ts` per job. Packaging: `electron-builder.config.mjs`; the PDFium wasm is unpacked from the asar archive.
