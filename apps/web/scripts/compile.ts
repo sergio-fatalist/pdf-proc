@@ -1,4 +1,4 @@
-// Builds standalone web server executables with the client and MuPDF wasm embedded.
+// Builds standalone web server executables with the client and PDFium wasm embedded.
 // Usage: bun scripts/compile.ts [bun-linux-x64 bun-linux-arm64 bun-windows-x64 bun-darwin-x64 bun-darwin-arm64 ...]
 import { Glob } from "bun";
 import { join, relative } from "node:path";

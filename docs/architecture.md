@@ -51,3 +51,14 @@ Stamp insertion adds new text objects only: page content outside the stamp is ve
 
 `src/main/index.ts` creates a sandboxed window (context isolation, no Node in the renderer) and forks
 `stamp-worker.ts` per job. Packaging: `electron-builder.config.mjs`; the PDFium wasm is unpacked from the asar archive.
+
+Linux packaging notes (verified in Ubuntu 24.04 and Fedora containers):
+
+- Linux builds use the product name `pdf-proc` (menu name stays "PDF Proc"): `.deb`/`.rpm` install to
+  `/opt/<productName>`, and a space in that path breaks Chromium's setuid sandbox, which is used where user
+  namespaces are blocked.
+- `.deb`/`.rpm` dependencies are electron-builder's defaults plus ALSA and GBM; for `.deb` ALSA is
+  `libasound2t64 | libasound2`, otherwise apt may choose an OSS emulation package that provides `libasound2`.
+- AppImage uses the static runtime (`toolsets.appimage`): no `libfuse2`; its launcher adds `--no-sandbox` only
+  when user namespaces are unavailable.
+- Building `.rpm` needs `rpmbuild` (package `rpm`; present on GitHub's Ubuntu runners), `.deb` needs `ar` (binutils).

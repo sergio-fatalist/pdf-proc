@@ -69,6 +69,7 @@ jobs:
           path: |
             apps/desktop/release/*.AppImage
             apps/desktop/release/*.deb
+            apps/desktop/release/*.rpm
             apps/desktop/release/*.exe
             apps/desktop/release/*.dmg
           if-no-files-found: error

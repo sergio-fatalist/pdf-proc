@@ -12,8 +12,8 @@ First release of PDF Proc, a TypeScript re-implementation of
 
 ### Added
 
-- Desktop app for Windows (x64 installer), macOS (Apple Silicon and Intel `.dmg`) and Linux (`.AppImage`, `.deb`
-  for x64 and arm64). Documents are processed locally, nothing leaves the computer.
+- Desktop app for Windows (x64 installer), macOS (Apple Silicon and Intel `.dmg`) and Linux (`.AppImage`, `.deb`,
+  `.rpm` for x64 and arm64). Documents are processed locally, nothing leaves the computer.
 - Self-hosted web app: standalone server executables for Windows, macOS and Linux, and a Docker image
   `ghcr.io/<owner>/pdf-proc` for linux/amd64 and linux/arm64.
 - Automatic stamp placement on free page space: empty area first, then crossing thin table rules, then areas

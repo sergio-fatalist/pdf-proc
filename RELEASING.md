@@ -50,8 +50,9 @@ release the next PATCH version.
 |---|---|
 | `pdf-proc-X.Y.Z-win-x64.exe` | Windows installer |
 | `pdf-proc-X.Y.Z-mac-arm64.dmg`, `-mac-x64.dmg` | macOS, Apple Silicon / Intel |
-| `pdf-proc-X.Y.Z-linux-x86_64.AppImage`, `-linux-arm64.AppImage` | Linux, portable |
-| `pdf-proc-X.Y.Z-linux-amd64.deb`, `-linux-arm64.deb` | Debian / Ubuntu |
+| `pdf-proc-X.Y.Z-linux-x86_64.AppImage`, `-linux-arm64.AppImage` | Linux, any distribution, no installation |
+| `pdf-proc-X.Y.Z-linux-amd64.deb`, `-linux-arm64.deb` | Debian, Ubuntu, Linux Mint |
+| `pdf-proc-X.Y.Z-linux-x86_64.rpm`, `-linux-aarch64.rpm` | Fedora, RHEL and clones, openSUSE |
 | `pdf-proc-web-X.Y.Z-<os>-<arch>.tar.gz` / `.zip` | standalone web server |
 | `ghcr.io/<owner>/pdf-proc:X.Y.Z`, `:X.Y`, `:latest` | Docker image |
 | `SHA256SUMS.txt` | checksums of all files |

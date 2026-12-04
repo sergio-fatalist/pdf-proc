@@ -1,6 +1,6 @@
 # syntax=docker/dockerfile:1
-# Web app: standalone Bun executable (client + MuPDF wasm embedded) on distroless.
-FROM --platform=$BUILDPLATFORM oven/bun:1.4.4 AS build
+# Web app: standalone Bun executable (client + PDFium wasm embedded) on distroless.
+FROM --platform=$BUILDPLATFORM oven/bun:1.4.5 AS build
 ARG TARGETARCH
 ARG VERSION=0.0.0-dev
 WORKDIR /src
@@ -19,7 +19,7 @@ RUN bun run build \
  && VERSION=$VERSION bun scripts/compile.ts "bun-linux-$arch" \
  && mv release/pdf-proc-web-* /pdf-proc-web
 
-FROM gcr.io/distroless/cc-debian12:nonroot
+FROM gcr.io/distroless/cc-debian13:nonroot
 COPY --from=build /pdf-proc-web /usr/local/bin/pdf-proc-web
 COPY LICENSE THIRD_PARTY_NOTICES.md /usr/share/doc/pdf-proc/
 ENV HOST=0.0.0.0 PORT=8080
