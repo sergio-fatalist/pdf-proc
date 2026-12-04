@@ -1,0 +1,83 @@
+name: CI
+
+# One run per commit: pushes to dev, and pull requests into dev (feature branches, forks).
+# A dev -> main pull request has the same head commit as dev, so its required checks come from the push run.
+# main needs no run of its own: it only receives dev's commits, and the release workflow re-checks the tag.
+on:
+  push:
+    branches: [dev]
+  pull_request:
+    branches: [dev]
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version-file: .bun-version
+      - run: bun install --frozen-lockfile
+      - run: bun run typecheck
+      - run: bun test
+      - name: Changelog has an Unreleased section
+        run: grep -q '^## \[Unreleased\]' CHANGES.md
+      - name: Build web client and standalone server
+        run: bun run compile:web
+      - name: Build desktop bundles
+        run: bun run build:desktop
+      - name: Docker image builds
+        run: docker build -t pdf-proc:ci .
+
+  # Installers from dev for testing (kept 7 days); required checks for the dev -> main pull request.
+  desktop-package:
+    if: github.event_name != 'pull_request'
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            target: --linux --x64
+          - os: windows-latest
+            target: --win --x64
+          - os: macos-latest
+            target: --mac --arm64
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version-file: .bun-version
+      - run: bun install --frozen-lockfile
+      - run: bun run build:desktop
+      - name: Package
+        working-directory: apps/desktop
+        shell: bash
+        env:
+          # electron-builder treats every Actions run as a pull request and skips signing; macOS arm64 needs the ad-hoc signature.
+          CSC_FOR_PULL_REQUEST: "true"
+        # Test builds: gzip instead of xz for .deb/.rpm, several times faster; releases keep xz.
+        run: |
+          fast=()
+          if [ "$RUNNER_OS" = Linux ]; then fast=(-c.deb.compression=gz -c.rpm.compression=gzip); fi
+          bunx electron-builder --config electron-builder.config.mjs ${{ matrix.target }} --publish never \
+            -c.extraMetadata.version=0.0.0-dev.${{ github.run_number }} "${fast[@]}"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: dev-desktop-${{ runner.os }}
+          retention-days: 7
+          path: |
+            apps/desktop/release/*.AppImage
+            apps/desktop/release/*.deb
+            apps/desktop/release/*.rpm
+            apps/desktop/release/*.exe
+            apps/desktop/release/*.dmg
+          if-no-files-found: error

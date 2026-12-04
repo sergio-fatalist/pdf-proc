@@ -1,0 +1,29 @@
+{
+  "name": "pdf-proc",
+  "productName": "PDF Proc",
+  "desktopName": "pdf-proc.desktop",
+  "version": "0.1.0",
+  "description": "PDF processing: automatic stamp placement",
+  "author": "pdf-proc contributors",
+  "license": "MIT",
+  "private": true,
+  "type": "module",
+  "main": "out/main/index.js",
+  "scripts": {
+    "dev": "install-electron && electron-vite dev",
+    "build": "electron-vite build",
+    "start": "electron-vite preview",
+    "dist": "electron-vite build && electron-builder --config electron-builder.config.mjs --publish never",
+    "typecheck": "tsc -p ."
+  },
+  "devDependencies": {
+    "@embedpdf/pdfium": "2.15.1",
+    "@pdf-proc/core": "workspace:*",
+    "@pdf-proc/ui": "workspace:*",
+    "@types/node": "24.19.4",
+    "electron": "45.6.1",
+    "electron-builder": "26.18.0",
+    "electron-vite": "6.0.0",
+    "vite": "8.4.1"
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "name": "@pdf-proc/core",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./pages": "./src/pages.ts",
+    "./types": "./src/types.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc -p ."
+  },
+  "dependencies": {
+    "@embedpdf/pdfium": "2.15.1"
+  },
+  "devDependencies": {
+    "subset-font": "2.10.0"
+  },
+  "license": "MIT"
+}

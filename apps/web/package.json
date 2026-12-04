@@ -1,0 +1,24 @@
+{
+  "name": "@pdf-proc/web",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "bun run --parallel dev:server dev:client",
+    "dev:server": "HOST=127.0.0.1 bun --watch server/index.ts",
+    "dev:client": "vite",
+    "build": "vite build",
+    "start": "bun server/index.ts",
+    "compile": "bun scripts/compile.ts",
+    "typecheck": "tsc -p ."
+  },
+  "dependencies": {
+    "@pdf-proc/core": "workspace:*",
+    "@pdf-proc/ui": "workspace:*",
+    "@embedpdf/pdfium": "2.15.1"
+  },
+  "devDependencies": {
+    "vite": "8.4.1"
+  },
+  "license": "MIT"
+}
