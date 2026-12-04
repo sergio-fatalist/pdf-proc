@@ -22,7 +22,8 @@ The version lives only in the tag and in `CHANGES.md`; `package.json` versions a
    add a new empty `## [Unreleased]` above it, commit (`Release X.Y.Z`) and push.
    Wait for CI on `dev` to pass; it also builds test installers (Actions → CI run → Artifacts).
 2. **Pull request `dev` → `main`** titled `Release X.Y.Z`. Required checks: `check` and the three
-   `desktop-package` jobs. Merge with a **merge commit** (squash would make `dev` and `main` diverge).
+   `desktop-package` jobs; they come from the CI run of the push to `dev` (same commit), so the pull request
+   starts no extra run. Merge with a **merge commit** (squash would make `dev` and `main` diverge).
 3. **Tag the merge commit on `main`**:
 
    ```bash

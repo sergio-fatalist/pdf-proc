@@ -1,10 +1,13 @@
 name: CI
 
+# One run per commit: pushes to dev, and pull requests into dev (feature branches, forks).
+# A dev -> main pull request has the same head commit as dev, so its required checks come from the push run.
+# main needs no run of its own: it only receives dev's commits, and the release workflow re-checks the tag.
 on:
   push:
-    branches: [dev, main]
+    branches: [dev]
   pull_request:
-    branches: [dev, main]
+    branches: [dev]
   workflow_dispatch:
 
 concurrency:
@@ -34,9 +37,9 @@ jobs:
       - name: Docker image builds
         run: docker build -t pdf-proc:ci .
 
-  # Installers from dev for testing (kept 7 days); on PRs into main this is a required check.
+  # Installers from dev for testing (kept 7 days); required checks for the dev -> main pull request.
   desktop-package:
-    if: github.event_name == 'push' && github.ref == 'refs/heads/dev' || github.event_name == 'pull_request' && github.base_ref == 'main' || github.event_name == 'workflow_dispatch'
+    if: github.event_name != 'pull_request'
     strategy:
       fail-fast: false
       matrix:
@@ -61,7 +64,12 @@ jobs:
         env:
           # electron-builder treats every Actions run as a pull request and skips signing; macOS arm64 needs the ad-hoc signature.
           CSC_FOR_PULL_REQUEST: "true"
-        run: bunx electron-builder --config electron-builder.config.mjs ${{ matrix.target }} --publish never -c.extraMetadata.version=0.0.0-dev.${{ github.run_number }}
+        # Test builds: gzip instead of xz for .deb/.rpm, several times faster; releases keep xz.
+        run: |
+          fast=()
+          if [ "$RUNNER_OS" = Linux ]; then fast=(-c.deb.compression=gz -c.rpm.compression=gzip); fi
+          bunx electron-builder --config electron-builder.config.mjs ${{ matrix.target }} --publish never \
+            -c.extraMetadata.version=0.0.0-dev.${{ github.run_number }} "${fast[@]}"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: dev-desktop-${{ runner.os }}
