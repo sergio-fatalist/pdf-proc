@@ -7,6 +7,8 @@ behaviour adds a line under **Unreleased**; at release time that section becomes
 
 ## [Unreleased]
 
+## [0.1.0] - 2026-12-04
+
 First release of PDF Proc, a TypeScript re-implementation of
 [PDF Stamping](https://github.com/NadiiaSe/pdf-stamping) by Nadiia Semenova.
 
