@@ -1,6 +1,6 @@
 # syntax=docker/dockerfile:1
 # Web app: standalone Bun executable (client + MuPDF wasm embedded) on distroless.
-FROM --platform=$BUILDPLATFORM oven/bun:1.4.4 AS build
+FROM --platform=$BUILDPLATFORM oven/bun:1.4.5 AS build
 ARG TARGETARCH
 ARG VERSION=0.0.0-dev
 WORKDIR /src
