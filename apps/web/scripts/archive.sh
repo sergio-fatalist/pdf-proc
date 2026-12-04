@@ -2,11 +2,12 @@
 # Packs every executable from apps/web/release into <name>.tar.gz (.zip for Windows) with the license, notices
 # and README; the executable inside is named pdf-proc-web(.exe). Usage: archive.sh [output dir]
 set -euo pipefail
-cd "$(dirname "$0")/.."
-root=$(cd ../.. && pwd)
+root=$(cd "$(dirname "$0")/../../.." && pwd)
+# Resolve the output dir against the caller's directory, before changing it.
 out=${1:-$root/artifacts}
 mkdir -p "$out"
 out=$(cd "$out" && pwd)
+cd "$root/apps/web"
 stage=$(mktemp -d)
 trap 'rm -rf "$stage"' EXIT
 
