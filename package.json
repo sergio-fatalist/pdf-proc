@@ -1,0 +1,23 @@
+{
+  "name": "pdf-proc-monorepo",
+  "private": true,
+  "type": "module",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev:web": "bun run --cwd apps/web dev",
+    "dev:desktop": "bun run --cwd apps/desktop dev",
+    "build:web": "bun run --cwd apps/web build",
+    "compile:web": "bun run --cwd apps/web build && bun run --cwd apps/web compile",
+    "build:desktop": "bun run --cwd apps/desktop build",
+    "dist:desktop": "bun run --cwd apps/desktop dist",
+    "test": "bun test",
+    "typecheck": "bun run --filter '*' typecheck"
+  },
+  "devDependencies": {
+    "@types/bun": "1.4.5",
+    "typescript": "7.0.2"
+  }
+}

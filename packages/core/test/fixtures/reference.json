@@ -1,0 +1,261 @@
+{
+ "generator": "pdf-stamping db686d7, PyMuPDF 1.28.2",
+ "lines": [
+  "ACME Engineering",
+  "Approved",
+  "J. Smith",
+  "11/10/2026"
+ ],
+ "files": {
+  "black.pdf": [
+   {
+    "page": 1,
+    "status": "NO_SAFE_SPACE",
+    "x_pt": "",
+    "y_pt": "",
+    "width_pt": "",
+    "height_pt": ""
+   }
+  ],
+  "boxes_multipage.pdf": [
+   {
+    "page": 1,
+    "status": "STAMPED",
+    "x_pt": 422.26,
+    "y_pt": 753.24,
+    "width_pt": 130.0,
+    "height_pt": 47.0,
+    "approved_bbox": [
+     426.8,
+     766.6,
+     466.4,
+     778.4
+    ]
+   },
+   {
+    "page": 2,
+    "status": "STAMPED",
+    "x_pt": 422.26,
+    "y_pt": 753.24,
+    "width_pt": 130.0,
+    "height_pt": 47.0,
+    "approved_bbox": [
+     426.8,
+     766.6,
+     466.4,
+     778.4
+    ]
+   },
+   {
+    "page": 3,
+    "status": "STAMPED",
+    "x_pt": 422.26,
+    "y_pt": 753.24,
+    "width_pt": 130.0,
+    "height_pt": 47.0,
+    "approved_bbox": [
+     426.8,
+     766.6,
+     466.4,
+     778.4
+    ]
+   }
+  ],
+  "corner_blocked.pdf": [
+   {
+    "page": 1,
+    "status": "STAMPED",
+    "x_pt": 234.0,
+    "y_pt": 723.6,
+    "width_pt": 130.0,
+    "height_pt": 47.0,
+    "approved_bbox": [
+     238.5,
+     737.0,
+     278.2,
+     748.7
+    ]
+   }
+  ],
+  "dense_2250_spans.pdf": [
+   {
+    "page": 1,
+    "status": "STAMPED",
+    "x_pt": 213.53,
+    "y_pt": 774.83,
+    "width_pt": 130.0,
+    "height_pt": 47.0,
+    "approved_bbox": [
+     218.0,
+     788.2,
+     257.7,
+     799.9
+    ]
+   }
+  ],
+  "dense_random.pdf": [
+   {
+    "page": 1,
+    "status": "NO_SAFE_SPACE",
+    "x_pt": "",
+    "y_pt": "",
+    "width_pt": "",
+    "height_pt": ""
+   }
+  ],
+  "grid_full.pdf": [
+   {
+    "page": 1,
+    "status": "STAMPED",
+    "x_pt": 443.85,
+    "y_pt": 774.83,
+    "width_pt": 130.0,
+    "height_pt": 47.0,
+    "approved_bbox": [
+     448.4,
+     788.2,
+     488.0,
+     799.9
+    ]
+   }
+  ],
+  "offset_mediabox.pdf": [
+   {
+    "page": 1,
+    "status": "STAMPED",
+    "x_pt": 400.22,
+    "y_pt": 680.4,
+    "width_pt": 130.0,
+    "height_pt": 47.0,
+    "approved_bbox": [
+     404.7,
+     693.8,
+     444.4,
+     705.5
+    ]
+   }
+  ],
+  "rotated270.pdf": [
+   {
+    "page": 1,
+    "status": "STAMPED",
+    "x_pt": 637.2,
+    "y_pt": 414.0,
+    "width_pt": 130.0,
+    "height_pt": 47.0,
+    "approved_bbox": [
+     172.9,
+     641.7,
+     184.6,
+     681.4
+    ]
+   }
+  ],
+  "rotated90.pdf": [
+   {
+    "page": 1,
+    "status": "STAMPED",
+    "x_pt": 688.47,
+    "y_pt": 523.02,
+    "width_pt": 130.0,
+    "height_pt": 47.0,
+    "approved_bbox": [
+     536.4,
+     109.4,
+     548.1,
+     149.0
+    ]
+   }
+  ],
+  "scan.pdf": [
+   {
+    "page": 1,
+    "status": "STAMPED",
+    "x_pt": 443.85,
+    "y_pt": 774.83,
+    "width_pt": 130.0,
+    "height_pt": 47.0,
+    "approved_bbox": [
+     448.4,
+     788.2,
+     488.0,
+     799.9
+    ]
+   }
+  ],
+  "table.pdf": [
+   {
+    "page": 1,
+    "status": "STAMPED",
+    "x_pt": 443.85,
+    "y_pt": 774.83,
+    "width_pt": 130.0,
+    "height_pt": 47.0,
+    "approved_bbox": [
+     448.4,
+     788.2,
+     488.0,
+     799.9
+    ]
+   }
+  ],
+  "text.pdf": [
+   {
+    "page": 1,
+    "status": "STAMPED",
+    "x_pt": 443.85,
+    "y_pt": 774.83,
+    "width_pt": 130.0,
+    "height_pt": 47.0,
+    "approved_bbox": [
+     448.4,
+     788.2,
+     488.0,
+     799.9
+    ]
+   }
+  ],
+  "text_hole.pdf": [
+   {
+    "page": 1,
+    "status": "STAMPED",
+    "x_pt": 443.85,
+    "y_pt": 774.83,
+    "width_pt": 130.0,
+    "height_pt": 47.0,
+    "approved_bbox": [
+     448.4,
+     788.2,
+     488.0,
+     799.9
+    ]
+   }
+  ],
+  "tiny.pdf": [
+   {
+    "page": 1,
+    "status": "NO_SAFE_SPACE",
+    "x_pt": "",
+    "y_pt": "",
+    "width_pt": "",
+    "height_pt": ""
+   }
+  ],
+  "vector.pdf": [
+   {
+    "page": 1,
+    "status": "STAMPED",
+    "x_pt": 443.85,
+    "y_pt": 774.83,
+    "width_pt": 130.0,
+    "height_pt": 47.0,
+    "approved_bbox": [
+     448.4,
+     788.2,
+     488.0,
+     799.9
+    ]
+   }
+  ]
+ }
+}
