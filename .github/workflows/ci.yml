@@ -32,6 +32,8 @@ jobs:
         run: grep -q '^## \[Unreleased\]' CHANGES.md
       - name: Build web client and standalone server
         run: bun run compile:web
+      - name: Archive standalone server (same script as the release)
+        run: apps/web/scripts/archive.sh "$RUNNER_TEMP/web-archives"
       - name: Build desktop bundles
         run: bun run build:desktop
       - name: Docker image builds

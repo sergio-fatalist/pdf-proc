@@ -77,21 +77,7 @@ jobs:
           bun run build
           bun scripts/compile.ts bun-linux-x64 bun-linux-arm64 bun-windows-x64 bun-darwin-x64 bun-darwin-arm64
       - name: Archive
-        working-directory: apps/web/release
-        run: |
-          mkdir -p ../../../artifacts
-          for f in pdf-proc-web-*; do
-            name="${f%.exe}"
-            mkdir "$name"
-            mv "$f" "$name/"
-            cp ../../../LICENSE ../../../THIRD_PARTY_NOTICES.md ../../../README.md "$name/"
-            if [[ "$f" == *.exe ]]; then
-              zip -qr "../../../artifacts/$name.zip" "$name"
-            else
-              tar -czf "../../../artifacts/$name.tar.gz" "$name"
-            fi
-          done
-          ls -la ../../../artifacts
+        run: apps/web/scripts/archive.sh artifacts
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: web
