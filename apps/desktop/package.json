@@ -20,10 +20,10 @@
     "@embedpdf/pdfium": "2.15.1",
     "@pdf-proc/core": "workspace:*",
     "@pdf-proc/ui": "workspace:*",
-    "@types/node": "24.19.4",
-    "electron": "45.6.1",
+    "@types/node": "24.19.5",
+    "electron": "45.7.0",
     "electron-builder": "26.18.0",
     "electron-vite": "6.0.0",
-    "vite": "8.4.1"
+    "vite": "8.4.3"
   }
 }
